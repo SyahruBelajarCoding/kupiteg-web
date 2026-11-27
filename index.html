@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B2333">
+<title>KupiTEG</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23E07B39%22/%3E%3Cellipse cx=%2212%22 cy=%2212%22 rx=%225%22 ry=%227.5%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 transform=%22rotate(30 12 12)%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="config.js"></script>
+<style>
+:root{--bg:#EEF1F5;--card:#fff;--navy:#1B2333;--navy2:#252F44;--or:#E07B39;--orl:#FCEBDD;--gr:#2E9E6B;--grl:#E3F5EC;--bl:#3C6FD8;--bll:#E6EEFB;--rd:#D64545;--rdl:#FBE5E5;--tx:#1E2432;--mu:#7A8292;--ln:#E3E7ED;--mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:14px 14px 90px;position:relative}
+.scr{display:none}.scr.on{display:block}
+h1{font-size:24px;margin:2px 0 0;font-weight:800;letter-spacing:-.3px}
+.date{font-size:12px;color:var(--mu)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.p-gr{background:var(--grl);color:var(--gr)}.p-or{background:var(--orl);color:var(--or)}.p-rd{background:var(--rdl);color:var(--rd)}.p-bl{background:var(--bll);color:var(--bl)}.p-mu{background:#EDEFF3;color:var(--mu)}
+.p-dk{background:rgba(255,255,255,.1);color:#fff}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero .lb{color:#A9B1C2}
+.lb{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--mu);font-weight:600}
+.big{font-family:var(--mono);font-weight:700;font-size:44px;letter-spacing:-1px;line-height:1.1}
+.big small,.num small{font-size:14px;font-weight:500;opacity:.75;margin-left:2px}
+.num{font-family:var(--mono);font-weight:700;font-size:24px;line-height:1.2;margin-top:4px}
+.sub{font-size:12px;color:var(--mu);margin-top:3px}
+.hero .sub{color:#A9B1C2}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .card{margin:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px}
+.sec .lb{color:var(--tx)}
+.lnk{color:var(--or);font-size:12px;font-weight:600;cursor:pointer;background:none;border:0;padding:0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.b-or{background:var(--or);color:#fff}.b-nv{background:var(--navy);color:#fff}.b-wh{background:#fff;color:var(--tx);border:1px solid var(--ln)}
+.btn:disabled{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);font-weight:600}
+.kd i{width:8px;height:8px;border-radius:50%;display:inline-block}
+canvas{width:100%;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--tx);cursor:pointer;font-family:inherit}
+.chip.done{background:var(--grl);border-color:var(--grl);color:var(--gr)}
+.chip.next{background:var(--or);border-color:var(--or);color:#fff}
+.chip.sel{background:var(--or);border-color:var(--or);color:#fff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav div{display:flex;max-width:480px;width:100%;justify-content:space-around}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mu);font-family:inherit;cursor:pointer;padding:2px 6px}
+.nav button span.ic{width:40px;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.nav button.on{color:var(--or);font-weight:700}.nav button.on span.ic{background:var(--orl)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bitem{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.thumb{width:54px;height:40px;border-radius:9px;background:var(--orl);flex:none}
+.bitem .t{font-weight:700;font-size:14px}.bitem .d{font-size:11.5px;color:var(--mu);margin-top:2px}
+.bitem .dur{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:15px}
+.bar{height:7px;border-radius:5px;background:#EDEFF3;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:5px}
+.kv{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-top:10px}
+.kv b{font-family:var(--mono)}
+.al{border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:8px;display:flex;gap:8px;align-items:flex-start}
+.al.w{background:var(--rdl);color:#8E2A2A}.al.i{background:var(--bll);color:#24427F}
+.seg{display:flex;background:#EDEFF3;border-radius:12px;padding:3px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-weight:700;font-size:13px;color:var(--mu);font-family:inherit;cursor:pointer}
+.seg button.on{background:#fff;color:var(--or);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+input[type=range]{width:100%;accent-color:var(--or)}
+.rule{border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;background:#F4F6F9;display:flex;gap:6px;align-items:center}
+.rule.act{background:var(--orl);color:var(--or)}
+.sens{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--ln)}
+.sens:first-of-type{border-top:0}
+.sens .n{font-weight:700;font-size:13.5px}.sens .s{font-size:11.5px;color:var(--mu)}
+.sens .v{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:14px;text-align:right}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.search input{border:0;outline:0;flex:1;font-size:14px;font-family:inherit;background:none}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none}
+.ov.on{display:block}
+.splash{background:var(--navy);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center}
+.logo{width:76px;height:76px;border-radius:20px;background:var(--or);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.flow{display:flex;align-items:center;gap:6px;margin:26px 0 34px;color:#A9B1C2;font-size:11px}
+.flow div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.flow span.c{width:44px;height:44px;border-radius:50%;border:1px solid #3A4560;display:flex;align-items:center;justify-content:center;color:#fff}
+.radar{width:200px;height:200px;margin:14px auto;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.radar i{position:absolute;border-radius:50%;border:1px solid #D7DEEA}
+.radar .core{width:58px;height:58px;border-radius:50%;background:var(--bl);color:#fff;display:flex;align-items:center;justify-content:center;z-index:2}
+.dev{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:8px}
+.dev.ok{border-color:var(--or);background:#FFF8F3}
+.dev .ic2{width:38px;height:38px;border-radius:10px;background:var(--orl);color:var(--or);display:flex;align-items:center;justify-content:center}
+.modal{position:fixed;inset:0;background:rgba(15,20,30,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:480px}
+.fld{margin-bottom:10px}.fld label{font-size:12px;color:var(--mu);font-weight:600;display:block;margin-bottom:4px}
+.fld input,textarea{width:100%;border:1px solid var(--ln);border-radius:10px;padding:11px;font-size:15px;font-family:inherit;background:#F8F9FB}
+textarea{min-height:70px;font-size:13.5px;background:transparent;border-color:#F1D2BC}
+.note{background:var(--orl);border-radius:14px;padding:12px;margin-bottom:10px}
+.ph{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:8px}
+.phl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px}
+.back{width:34px;height:34px;border-radius:50%;border:1px solid var(--ln);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:30;display:none}
+.empty{text-align:center;color:var(--mu);padding:26px 10px;font-size:13px}
+</style></head><body>
+
+<!-- ============ 01 MULAI ============ -->
+<div class="ov" id="ovSplash"><div class="splash">
+ <div class="logo"><svg class="i" style="width:40px;height:40px;stroke-width:2.2" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(30 12 12)"/><path d="M9 18c2-3 4-9 6-12"/></svg></div>
+ <div style="font-size:30px;font-weight:800">KupiTEG</div>
+ <div style="color:var(--or);font-weight:600;margin-top:2px">Smart Roasting Logger</div>
+ <p style="color:#A9B1C2;font-size:13.5px;line-height:1.5;margin:16px 0 0;max-width:300px">Panas buangan roaster diubah jadi listrik oleh TEG. Suhu roasting dikirim ke HP lewat Bluetooth, lalu disimpan ke cloud.</p>
+ <div class="flow">
+  <div><span class="c" id="fl1"></span>Panas</div><span>›</span>
+  <div><span class="c" id="fl2"></span>TEG</div><span>›</span>
+  <div><span class="c" id="fl3"></span>BLE</div><span>›</span>
+  <div><span class="c" id="fl4"></span>HP</div>
+ </div>
+ <button class="btn b-or" style="max-width:340px" onclick="tutupSplash()">Mulai</button>
+ <button class="lnk" style="color:#fff;margin-top:16px;font-size:13.5px" onclick="bukaHubung()">Sudah punya alat? <b>Hubungkan</b></button>
+ <div style="color:#6B7489;font-size:11px;margin-top:22px">KupiTEG Fase 1 · Universitas Syiah Kuala</div>
+</div></div>
+
+<!-- ============ 02 HUBUNGKAN ALAT ============ -->
+<div class="ov" id="ovHubung"><div class="app" style="padding-bottom:24px">
+ <div style="display:flex;align-items:center;gap:10px"><span class="back" onclick="tutup('ovHubung')"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><span class="sub" style="margin:0">Langkah 1 dari 2</span></div>
+ <h1 style="margin-top:12px">Hubungkan alat</h1>
+ <div class="sub" style="font-size:13px">Nyalakan KupiTEG, lalu dekatkan HP ke alat. Pastikan Bluetooth &amp; Lokasi HP aktif, dan buka aplikasi ini di <b>Chrome Android</b>.</div>
+ <div class="radar"><i style="width:200px;height:200px"></i><i style="width:146px;height:146px"></i><i style="width:96px;height:96px"></i>
+  <div class="core"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></div></div>
+ <div class="sub" style="text-align:center" id="hubStat">Belum tersambung</div>
+ <button class="btn b-nv" style="margin-top:12px" id="hubScan" onclick="bleHubung()">Cari alat KupiTEG (Bluetooth)</button>
+ <div class="lb" style="margin:16px 2px 8px">Ditemukan</div>
+ <div id="hubList"></div>
+ <div class="al i"><svg class="i" style="flex:none;width:18px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>Izinkan akses Bluetooth di Chrome. Data disimpan ke cloud memakai internet HP. Kalau sedang offline, data disimpan dulu di HP lalu dikirim otomatis. iPhone: Safari belum mendukung Bluetooth web, pakai browser <b>Bluefy</b>.</span></div>
+ <button class="btn b-or" style="margin-top:14px" id="hubBtn" onclick="tutup('ovHubung');tutup('ovSplash');go('home')">Lanjut ke Beranda</button>
+</div></div>
+
+<!-- ============ 07 DETAIL BATCH ============ -->
+<div class="ov" id="ovDetail"><div class="app" style="padding-bottom:24px" id="detailBody"></div></div>
+
+<div class="app">
+<!-- ============ 03 BERANDA ============ -->
+<section class="scr on" id="s-home">
+ <div class="top"><div><div class="date" id="hDate"></div><h1 id="hName">KupiTEG-01</h1></div><span class="pill p-mu" id="hConn"><span class="dot"></span>Menghubungkan</span></div>
+ <div id="hAlerts"></div>
+ <div class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">Suhu biji · Type-K (MAX6675)</span><span class="pill p-dk" id="hPhase">Siaga</span></div>
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
+   <div class="big" style="margin-top:6px"><span id="hBiji">--</span><small>°C</small></div>
+   <canvas id="cSpark" style="width:46%;height:56px"></canvas></div>
+  <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><span class="pill p-dk" id="hRor">RoR -- °C/mnt</span><span class="pill p-gr" id="hReady" style="display:none">✓ Siap charge</span></div>
+ </div>
+ <div class="sec"><span class="lb">TEG &amp; daya</span><span class="sub" style="margin:0" id="hUpd">-</span></div>
+ <div class="g2">
+  <div class="card"><div class="kd"><i style="background:var(--or)"></i>ΔT TEG</div><div class="num"><span id="hDT">--</span><small>°C</small></div><div class="sub" id="hDTs">Panas -- · Dingin --</div></div>
+  <div class="card"><div class="kd"><i style="background:var(--gr)"></i>Daya TEG</div><div class="num"><span id="hP">--</span><small>mW</small></div><div class="sub" id="hPs">-- V · -- mA</div></div>
+  <div class="card"><div class="kd"><i style="background:var(--bl)"></i>Energi hari ini</div><div class="num"><span id="hE">--</span><small>mWh</small></div><div class="sub">dari TEG (INA219)</div></div>
+  <div class="card"><div class="kd"><i style="background:var(--or)"></i>Kipas</div><div class="num"><span id="hF">--</span><small>%</small></div><div class="sub" id="hFs">--</div></div>
+ </div>
+ <button class="btn b-or" style="margin-top:12px" id="hStart" onclick="mulaiRoast()">Mulai roasting</button>
+ <div class="sec"><span class="lb">Batch terakhir</span><button class="lnk" onclick="go('hist')">Lihat semua</button></div>
+ <div id="hLast"></div>
+</section>
+
+<!-- ============ 04 ROASTING LANGSUNG ============ -->
+<section class="scr" id="s-roast">
+ <div id="rIdle">
+  <div class="top"><div><div class="date">Roasting</div><h1>Belum ada batch</h1></div></div>
+  <div class="card empty">Mulai batch baru untuk merekam suhu biji, RoR, kejadian (Charge, TP, Kuning, Crack, Drop), dan energi TEG.<br><br><button class="btn b-or" onclick="mulaiRoast()">Mulai roasting</button></div>
+ </div>
+ <div id="rRun" style="display:none">
+  <div class="top"><div><div class="lb" style="color:var(--or)">Sedang roasting</div><h1 id="rTitle">Batch</h1></div><span class="pill p-rd"><span class="dot"></span>Merekam</span></div>
+  <div class="hero">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><div class="lb">Waktu roasting</div><div class="big" id="rTime">00:00</div></div>
+    <div style="text-align:right"><span class="pill p-or" style="background:rgba(224,123,57,.18)" id="rPhase">Fase Kering</span><div class="sub" id="rPhaseS" style="margin-top:6px"></div></div>
+   </div>
+   <div class="g3" style="margin-top:12px">
+    <div><div class="lb">Suhu biji</div><div class="num" style="font-size:20px"><span id="rBT">--</span><small>°C</small></div></div>
+    <div><div class="lb">RoR</div><div class="num" style="font-size:20px"><span id="rRoR">--</span><small>°C/mnt</small></div></div>
+    <div><div class="lb">ΔT TEG</div><div class="num" style="font-size:20px"><span id="rDT">--</span><small>°C</small></div></div>
+   </div>
+  </div>
+  <div class="card">
+   <div style="display:flex;justify-content:space-between"><div style="display:flex;gap:12px"><span class="kd"><i style="background:var(--or)"></i>Suhu biji °C</span><span class="kd"><i style="background:var(--bl)"></i>RoR °C/mnt</span></div><span class="sub" style="margin:0;color:var(--gr);font-weight:600">Langsung</span></div>
+   <canvas id="cRoast" style="height:220px;margin-top:6px"></canvas>
+  </div>
+  <div class="lb" style="margin:14px 2px 8px">Tandai kejadian</div>
+  <div class="chips" id="rChips"></div>
+  <div class="row2"><button class="btn b-or" id="rNext" onclick="tandaiNext()">Tandai</button><button class="btn b-nv" onclick="dropSimpan()">Drop &amp; simpan</button></div>
+  <button class="lnk" style="margin:14px auto 0;display:block;color:var(--mu)" onclick="batalRoast()">Batalkan batch</button>
+ </div>
+</section>
+
+<!-- ============ 05 ENERGI ============ -->
+<section class="scr" id="s-energy">
+ <div class="top"><div><h1>Energi TEG</h1><div class="sub">Daya diukur INA219 di keluaran 2 TEG seri</div></div></div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="lb">Daya TEG saat ini</span><span class="pill p-gr" id="eBadge">Menghasilkan</span></div>
+  <div class="num" style="font-size:40px;color:var(--gr)"><span id="eP">--</span><small>mW</small></div>
+  <div class="kv"><span>Masuk · TEG → INA219 → beban</span><b id="eIn">-- mW</b></div>
+  <div class="bar"><i id="eInB" style="background:var(--gr);width:0"></i></div>
+  <div class="kv"><span>Keluar · ESP32 + kipas (MT3608)</span><b style="color:var(--mu)">Fase 2</b></div>
+  <div class="bar"><i style="background:var(--or);width:0"></i></div>
+ </div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between"><span style="font-weight:700">15 menit terakhir</span><span class="kd"><i style="background:var(--gr)"></i>Daya (mW)</span></div>
+  <canvas id="cEnergy" style="height:150px;margin-top:6px"></canvas>
+ </div>
+ <div class="g2">
+  <div class="card"><div class="kd"><i style="background:var(--bl)"></i>Tegangan TEG</div><div class="num"><span id="eV">--</span><small>V</small></div><div class="sub" id="eA">-- mA</div></div>
+  <div class="card"><div class="kd"><i style="background:var(--or)"></i>ΔT TEG</div><div class="num"><span id="eDT">--</span><small>°C</small></div><div class="sub" id="eDTs">Panas -- · Dingin --</div></div>
+  <div class="card"><div class="kd"><i style="background:var(--gr)"></i>Masuk hari ini</div><div class="num"><span id="eE">--</span><small>mWh</small></div><div class="sub">dari TEG</div></div>
+  <div class="card"><div class="kd"><i style="background:#9AA3B2"></i>Baterai 18650</div><div class="num" style="color:var(--mu)">--</div><div class="sub">Fase 2 · belum terpasang</div></div>
+ </div>
+</section>
+
+<!-- ============ 06 RIWAYAT ============ -->
+<section class="scr" id="s-hist">
+ <div class="top"><div><h1>Riwayat roasting</h1><div class="sub" id="hiCount">0 batch · tersimpan di cloud</div></div><span class="back" onclick="eksporSemua()" title="Unduh semua (CSV)"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></div>
+ <div class="search"><svg class="i" style="color:var(--mu)" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="hiQ" placeholder="Cari batch atau jenis biji..." oninput="renderHist()"></div>
+ <div class="chips" id="hiF" style="margin-bottom:10px"></div>
+ <div class="hero" style="padding:14px"><div class="g3"><div><div class="lb">Rata-rata durasi</div><div class="num" style="font-size:20px" id="hiDur">--</div></div><div><div class="lb">Rata-rata drop</div><div class="num" style="font-size:20px"><span id="hiDrop">--</span><small>°C</small></div></div><div><div class="lb">Energi TEG</div><div class="num" style="font-size:20px"><span id="hiE">--</span><small>mWh</small></div></div></div></div>
+ <div id="hiList"></div>
+</section>
+
+<!-- ============ 08 PERANGKAT ============ -->
+<section class="scr" id="s-dev">
+ <div class="top"><h1>Perangkat</h1></div>
+ <div class="hero" style="display:flex;align-items:center;gap:12px;padding:14px">
+  <span id="dChipIc" style="width:40px;height:40px;border-radius:11px;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;flex:none"></span>
+  <div style="flex:1"><div style="font-weight:700" id="dName">KupiTEG-01</div><div class="sub" id="dSub">ESP32 DevKit V1 · Supabase</div></div>
+  <span class="pill p-dk" id="dUp">--</span>
+ </div>
+ <div class="card">
+  <div style="display:flex;gap:10px;align-items:center"><span class="ic2" style="width:38px;height:38px;border-radius:10px;background:var(--orl);color:var(--or);display:flex;align-items:center;justify-content:center" id="dFanIc"></span>
+   <div><div style="font-weight:700">Kipas 12 V</div><div class="sub" style="margin:0">MT3608 5→12 V · IRLZ44N · PWM D27 25 kHz</div></div></div>
+  <div class="seg"><button id="dAuto" onclick="fanAuto()">Otomatis</button><button id="dMan" onclick="fanManual()">Manual</button></div>
+  <div class="kv" style="margin-top:4px"><span style="font-weight:600">Kecepatan kipas</span><b style="color:var(--or)" id="dPct">-- %</b></div>
+  <input type="range" id="dSl" min="0" max="100" step="5" value="100" onchange="fanSet(this.value)" oninput="$('dPct').textContent=this.value+' %'">
+  <div class="sub" style="margin:8px 0 8px" id="dRuleS">Aturan otomatis · sisi dingin (DS18B20)</div>
+  <div class="g2" style="gap:6px"><div class="rule" id="ru1">● &lt; 30 °C · mati</div><div class="rule" id="ru2">● 30–45 °C · 40–100%</div><div class="rule" id="ru3">● ≥ 45 °C · 100%</div><div class="rule" id="ru4">● Sensor error · 100%</div></div>
+ </div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between"><span class="lb" id="dSensN">Sensor</span></div>
+  <div id="dSens"></div>
+ </div>
+ <div class="card">
+  <div class="lb" style="margin-bottom:8px">Pengaturan aplikasi</div>
+  <div class="fld"><label>Nama alat</label><input id="dNameIn" onchange="simpanNama(this.value)"></div>
+  <div class="sub" id="dLink" style="margin:-2px 0 10px"></div>
+  <div class="row2" style="margin-top:4px"><button class="btn b-wh" onclick="bukaHubung()">Panduan koneksi</button><button class="btn b-wh" onclick="lupaPin()">Keluar (lupakan PIN)</button></div>
+ </div>
+</section>
+</div>
+
+<nav class="nav"><div id="nav"></div></nav>
+
+<div class="modal" id="mStart"><div class="sheet">
+ <div style="font-weight:800;font-size:18px;margin-bottom:12px">Batch baru</div>
+ <div class="fld"><label>Jenis biji</label><input id="mBean" placeholder="contoh: Gayo Arabika"></div>
+ <div class="fld"><label>Berat biji (gram)</label><input id="mW" type="number" inputmode="numeric" placeholder="250"></div>
+ <div class="sub" style="margin-bottom:12px">Waktu mulai = Charge (biji masuk). Biarkan aplikasi ini terbuka dan HP dekat alat selama roasting, karena data datang lewat Bluetooth.</div>
+ <div class="row2"><button class="btn b-wh" onclick="$('mStart').classList.remove('on')">Batal</button><button class="btn b-or" onclick="konfirmasiMulai()">Mulai</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const IC={
+ home:'<svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+ flame:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z"/></svg>',
+ bolt:'<svg class="i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',
+ clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ chip:'<svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/></svg>',
+ fan:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C11 6 13 3.5 15.5 4.5S16 10 12.8 10.6M13.8 12.2c4.1-1 6.6 1 5.6 3.5S14 16 13.4 12.8M12 13.8c1 4.1-1 6.6-3.5 5.6S8 14 11.2 13.4M10.2 12C6 13 3.5 11 4.5 8.5S10 8 10.6 11.2"/></svg>',
+ cloud:'<svg class="i" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>',
+ bt:'<svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>',
+ wifi:'<svg class="i" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>',
+ phone:'<svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>'};
+const $=id=>document.getElementById(id);
+const f=(x,d=1)=>x===null||x===undefined||isNaN(x)?'--':Number(x).toFixed(d).replace('.',',');
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const ms=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+function ls(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// ---------- Supabase (REST) ----------
+const CFG=window.KUPITEG||{};const DEV=CFG.deviceId||'kupiteg-01';
+const HDR={apikey:CFG.anonKey,Authorization:'Bearer '+CFG.anonKey,'Content-Type':'application/json'};
+async function rpc(fn,args){const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:HDR,body:JSON.stringify(args||{})});
+ const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message}catch(e){}throw new Error(m)}return t?JSON.parse(t):null}
+async function sel(q){const r=await fetch(CFG.supabaseUrl+'/rest/v1/'+q,{headers:HDR});if(!r.ok)throw new Error(await r.text());return r.json()}
+async function readingsRange(fromIso,toIso){ // ambil semua bacaan (berhalaman 1000)
+ let out=[],from=fromIso;for(let k=0;k<30;k++){
+  const q=`readings?select=ts,biji,ntc,dingin,teg_mw&device_id=eq.${DEV}&ts=gt.${encodeURIComponent(from)}${toIso?'&ts=lte.'+encodeURIComponent(toIso):''}&order=ts.asc&limit=1000`;
+  const a=await sel(q);out=out.concat(a);if(a.length<1000)break;from=a[a.length-1].ts}return out}
+let PIN=ls('kt_pin',null);
+async function butuhPin(){if(PIN)return PIN;const p=prompt('Masukkan PIN KupiTEG untuk mengubah data:');if(!p)throw new Error('PIN dibatalkan');
+ if(!(await rpc('check_pin',{p_device:DEV,p_pin:p})))throw new Error('PIN salah');PIN=p;lsw('kt_pin',p);return p}
+async function aman(fn){try{return await fn()}catch(e){if(/PIN salah/.test(e.message)){PIN=null;lsw('kt_pin',null)}toast(e.message);throw e}}
+function lupaPin(){PIN=null;lsw('kt_pin',null);toast('PIN dilupakan di perangkat ini')}
+
+// ---------- state ----------
+let DEVI=null,D=null,H=[],lastTs=null,okNet=0,tab='home',B=[],R=null,EN=0,NAME='KupiTEG-01';
+const EVT=[['charge','Charge'],['tp','TP'],['kuning','Kuning'],['crack1','Crack 1'],['crack2','Crack 2'],['drop','Drop']];
+const toS=iso=>Date.parse(iso)/1000;
+
+// ---------- nav ----------
+const TABS=[['home','Beranda','home'],['roast','Roasting','flame'],['energy','Energi','bolt'],['hist','Riwayat','clock'],['dev','Perangkat','chip']];
+$('nav').innerHTML=TABS.map(t=>`<button id="n-${t[0]}" onclick="go('${t[0]}')"><span class="ic">${IC[t[2]]}</span>${t[1]}</button>`).join('');
+function go(t){tab=t;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));TABS.forEach(x=>$('n-'+x[0]).classList.toggle('on',x[0]===t));scrollTo(0,0);if(t==='hist')muatBatch();renderAll()}
+function tutup(id){$(id).classList.remove('on')}
+function tutupSplash(){lsw('kt_seen',1);tutup('ovSplash')}
+function bukaHubung(){$('ovHubung').classList.add('on');renderHubung()}
+$('dChipIc').innerHTML=IC.chip;$('dFanIc').innerHTML=IC.fan;['fl1','fl2','fl3','fl4'].forEach((id,i)=>$(id).innerHTML=[IC.flame,IC.chip,IC.bt,IC.phone][i]);
+
+// ---------- ambil data ----------
+function ror(arr,key){const n=arr.length;if(n<5)return null;const a=arr[n-1],t0=a.t-30;let b=null;
+ for(let i=n-1;i>=0;i--){if(arr[i].t<=t0){b=arr[i];break}}if(!b)b=arr[0];
+ if(a[key]==null||b[key]==null||a.t-b.t<5)return null;return (a[key]-b[key])*60/(a.t-b.t)}
+const cloudLive=()=>DEVI&&DEVI.age_s!=null&&DEVI.age_s<12;
+const online=()=>bleOn()||cloudLive();
+function pushH(row){const t=toS(row.ts);if(H.length&&t<=H[H.length-1].t)return false;
+ H.push({t,bt:row.biji,hot:row.ntc,cold:row.dingin,mw:row.teg_mw==null?null:Math.max(0,row.teg_mw)});while(H.length&&t-H[0].t>900)H.shift();return true}
+function pushR(row){if(!R)return;const s=Math.round(toS(row.ts)-toS(R.start_at));if(s<0)return;const S=R.s;if(S.length&&s<=S[S.length-1][0])return;
+ S.push([s,row.biji,row.ntc,row.dingin,row.teg_mw==null?null:Math.max(0,row.teg_mw)])}
+async function awal(){
+ try{const since=new Date(Date.now()-900e3).toISOString();const rows=await readingsRange(since);rows.forEach(pushH);lastTs=rows.length?rows[rows.length-1].ts:null}catch(e){}
+ await muatAktif();await muatEnergi();await muatBatch();tick()}
+async function muatAktif(){try{const a=await sel(`batches?select=*&device_id=eq.${DEV}&end_at=is.null&order=start_at.desc&limit=1`);
+ if(a.length){if(!R||R.id!==a[0].id){R=a[0];R.s=[];(await readingsRange(R.start_at)).forEach(pushR)}else R.events=a[0].events}else R=null}catch(e){}}
+async function muatEnergi(){try{const d=new Date();d.setHours(0,0,0,0);EN=await rpc('energy_since',{p_device:DEV,p_from:d.toISOString()})}catch(e){}}
+async function muatBatch(){try{B=await sel(`batches?select=*&device_id=eq.${DEV}&end_at=not.is.null&order=start_at.desc&limit=300`);renderHist();if(tab==='home')renderHome()}catch(e){}}
+let sibuk=false,nTick=0;
+async function tick(){if(sibuk)return;sibuk=true;nTick++;
+ try{DEVI=await rpc('get_device',{p_device:DEV});okNet=Date.now();
+  if(DEVI)NAME=DEVI.name||NAME;if(DEVI&&!bleOn()){D=DEVI.last?Object.assign({},DEVI.last):null;if(D){D.kipas_auto_cmd=DEVI.fan_auto}
+   if(DEVI.last_seen&&DEVI.last_seen!==lastTs){const q=`readings?select=ts,biji,ntc,dingin,teg_mw&device_id=eq.${DEV}${lastTs?'&ts=gt.'+encodeURIComponent(lastTs):''}&order=ts.asc&limit=200`;
+    const rows=await sel(q);rows.forEach(r=>{pushH(r);pushR(r)});if(rows.length)lastTs=rows[rows.length-1].ts}}
+  if(nTick%5===0)await muatAktif();if(nTick%30===0)await muatEnergi();
+ }catch(e){}
+ sibuk=false;renderAll()}
+
+
+// ---------- BLE (Web Bluetooth, Nordic UART) ----------
+const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e',NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+let bleDev=null,bleRx=null,bleBuf='',bleLast=0,bleCoba=0,Q=ls('kt_queue',[]),okUp=0;
+function bleOn(){return !!(bleDev&&bleDev.gatt&&bleDev.gatt.connected&&Date.now()-bleLast<6000)}
+async function bleHubung(){if(!navigator.bluetooth){toast('Browser ini tidak mendukung Bluetooth. Pakai Chrome Android.');return}
+ try{bleDev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'KupiTEG'}],optionalServices:[NUS]})}catch(e){toast('Pencarian dibatalkan');return}
+ bleDev.addEventListener('gattserverdisconnected',bleTerputus);
+ try{await bleSambung()}catch(e){toast('Gagal menyambung: '+e.message);renderAll();return}
+ if(!PIN){try{await butuhPin()}catch(e){toast('Tanpa PIN, data tampil tapi tidak disimpan ke cloud')}}}
+async function bleSambung(){$('hubStat').textContent='Menyambung ke '+(bleDev.name||'alat')+'...';
+ const srv=await bleDev.gatt.connect();const svc=await srv.getPrimaryService(NUS);
+ const tx=await svc.getCharacteristic(NUS_TX);bleRx=await svc.getCharacteristic(NUS_RX);
+ await tx.startNotifications();tx.addEventListener('characteristicvaluechanged',e=>bleTerima(new TextDecoder().decode(e.target.value)));
+ bleLast=Date.now();bleCoba=0;toast('Tersambung ke '+(bleDev.name||'KupiTEG'));renderAll()}
+function bleTerputus(){renderAll();if(!bleDev||bleCoba>=8)return;bleCoba++;setTimeout(async()=>{try{await bleSambung()}catch(e){bleTerputus()}},2500)}
+function blePutus(){const d=bleDev;bleDev=null;bleRx=null;try{d&&d.gatt.disconnect()}catch(e){}renderAll()}
+function bleTerima(t){bleBuf+=t;let i;while((i=bleBuf.indexOf('\n'))>=0){const l=bleBuf.slice(0,i).trim();bleBuf=bleBuf.slice(i+1);if(l.startsWith('K1,'))bleBaris(l)}if(bleBuf.length>600)bleBuf=''}
+function bleBaris(l){const p=l.split(',');if(p.length<12)return;const n=x=>x===''?null:+x;
+ const d={biji:n(p[1]),biji_status:p[2],dingin:n(p[3]),ntc:n(p[4]),teg_v:n(p[5]),teg_ma:n(p[6]),teg_mw:n(p[7]),ina_ok:p[8]==='1',kipas:+p[9],kipas_auto:p[10]==='1',uptime:+p[11]};
+ bleLast=Date.now();D=d;const row=Object.assign({ts:new Date().toISOString()},d);
+ pushH(row);pushR(row);Q.push(row);if(Q.length>20000)Q.splice(0,Q.length-20000);if(Q.length%10===0)lsw('kt_queue',Q);renderAll()}
+async function bleKirimCmd(c){if(!bleOn()||!bleRx){toast('Hubungkan alat lewat Bluetooth dulu');bukaHubung();return false}
+ try{await bleRx.writeValue(new TextEncoder().encode(c+'\n'));return true}catch(e){toast('Gagal mengirim: '+e.message);return false}}
+let flushing=false;
+async function flush(){if(flushing||!Q.length||!PIN)return;flushing=true;const part=Q.slice(0,300);
+ try{await rpc('ingest_app',{p_device:DEV,p_pin:PIN,p_rows:part});Q.splice(0,part.length);lsw('kt_queue',Q);okUp=Date.now();okNet=Date.now()}
+ catch(e){if(/PIN salah/.test(e.message)){PIN=null;lsw('kt_pin',null);toast('PIN salah, data belum disimpan ke cloud')}}
+ flushing=false}
+setInterval(flush,3000);
+
+// ---------- render ----------
+function connPill(el){if(bleOn()){el.className='pill p-gr';el.innerHTML='<span class="dot"></span>Terhubung · BLE'}
+ else if(cloudLive()){el.className='pill p-bl';el.innerHTML='<span class="dot"></span>Live dari cloud'}
+ else{el.className='pill p-rd';el.innerHTML='<span class="dot"></span>Belum terhubung';el.onclick=bukaHubung;el.style.cursor='pointer'}}
+function terakhir(){let a=bleLast?(Date.now()-bleLast)/1000:null;if(DEVI&&DEVI.age_s!=null&&(a==null||DEVI.age_s<a))a=DEVI.age_s;if(a==null)return 'belum ada data';return a<60?Math.round(a)+' dtk lalu':a<3600?Math.round(a/60)+' mnt lalu':a<86400?Math.round(a/3600)+' jam lalu':Math.round(a/86400)+' hari lalu'}
+function alertsHTML(){let a=[];
+ if(!online())a.push(['w','Alat belum terhubung. Tekan <b onclick="bukaHubung()" style="text-decoration:underline;cursor:pointer">Hubungkan alat</b> lalu pilih KupiTEG-01 lewat Bluetooth.'+(D?' Angka di bawah adalah data terakhir ('+terakhir()+').':'')]);
+ if(Q.length>30&&!okNet)a.push(['i','Tidak ada internet: '+Q.length+' bacaan disimpan di HP, dikirim otomatis saat online.']);
+ if(D&&online()){
+ if(D.biji_status==='probe_terbuka')a.push(['w','Probe Type-K terbuka. Kencangkan 2 sekrup probe di MAX6675.']);
+ else if(D.biji_status==='error')a.push(['w','MAX6675 tidak menjawab. Cek kabel VCC, GND, D5, D18, D19.']);
+ if(D.dingin==null)a.push(['w','DS18B20 tidak terbaca. Cek kabel D4 dan resistor 4,7k.']);
+ if(D.ntc==null||(D.dingin!=null&&D.ntc<D.dingin-8))a.push(['w','NTC (sisi panas TEG) tidak wajar. Cek kaki NTC, resistor 10k, dan kabel D32.']);
+ if(!D.ina_ok)a.push(['w','INA219 tidak ditemukan. Cek kabel D21, D22, VCC, GND.']);}
+ return a.map(x=>`<div class="al ${x[0]}"><span>⚠</span><span>${x[1]}</span></div>`).join('')}
+function renderHome(){
+ $('hDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+ $('hName').textContent=NAME;connPill($('hConn'));$('hAlerts').innerHTML=alertsHTML();
+ const r=ror(H,'bt');
+ $('hBiji').textContent=D&&D.biji!=null?f(D.biji):'--';$('hRor').textContent='RoR '+(r==null?'--':(r>=0?'+':'')+f(r))+' °C/mnt';
+ let ph='Siaga';if(R)ph='Merekam batch';else if(D&&D.biji!=null){ph=D.biji<150?'Pemanasan awal':'Suhu siap'}
+ $('hPhase').textContent=ph;$('hReady').style.display=(!R&&D&&D.biji!=null&&D.biji>=150&&r!=null&&Math.abs(r)<3)?'':'none';
+ if(D){const dt=(D.ntc!=null&&D.dingin!=null)?D.ntc-D.dingin:null;$('hDT').textContent=f(dt);$('hDTs').textContent='Panas '+f(D.ntc)+' · Dingin '+f(D.dingin);
+  $('hP').textContent=D.ina_ok?f(Math.max(0,D.teg_mw)):'--';$('hPs').textContent=D.ina_ok?f(D.teg_v,3)+' V · '+f(D.teg_ma)+' mA':'INA219 error';
+  $('hF').textContent=D.kipas;$('hFs').textContent='PWM D27 · '+(D.kipas_auto?'otomatis':'manual')}
+ $('hUpd').textContent=bleOn()?'langsung dari alat · tiap 1 dtk':cloudLive()?'dari cloud · tiap 2 dtk':'data '+terakhir();
+ $('hE').textContent=f(EN||0,2);
+ $('hStart').textContent=R?'Lanjutkan roasting':'Mulai roasting';
+ $('hLast').innerHTML=B.length?bItem(B[0],0):'<div class="card empty">Belum ada batch tersimpan.</div>';if(B.length)gambarThumb(B[0],0);
+ spark($('cSpark'),H.map(p=>p.bt))}
+function renderRoast(){$('rIdle').style.display=R?'none':'';$('rRun').style.display=R?'':'none';if(!R)return;
+ const s=Date.now()/1000-toS(R.start_at);$('rTitle').textContent='Batch #'+R.no+' · '+R.bean;$('rTime').textContent=mmss(s);
+ const pts=R.s.map(p=>({t:p[0],bt:p[1]}));const r=ror(pts,'bt');
+ $('rBT').textContent=D?f(D.biji):'--';$('rRoR').textContent=r==null?'--':f(r);$('rDT').textContent=D&&D.ntc!=null&&D.dingin!=null?f(D.ntc-D.dingin):'--';
+ let ph='Fase Kering',ps='';const e=R.events||{};
+ if(e.crack1!=null){ph='Fase Development';ps='Dev '+ms(s-e.crack1)+' · '+Math.round((s-e.crack1)/s*100)+' %'}
+ else if(e.kuning!=null){ph='Fase Maillard';ps='Sejak Kuning '+ms(s-e.kuning)}else ps='Belum Kuning';
+ if(!online())ps='ESP32 offline · '+terakhir();
+ $('rPhase').textContent=ph;$('rPhaseS').textContent=ps;
+ const nx=EVT.find(x=>e[x[0]]==null&&x[0]!=='drop');
+ $('rChips').innerHTML=EVT.map(x=>{const v=e[x[0]];const cl=v!=null?'done':(nx&&nx[0]===x[0]?'next':'');return `<button class="chip ${cl}" onclick="tandai('${x[0]}')">${x[1]}${v!=null?' '+ms(v):''}</button>`}).join('');
+ $('rNext').textContent=nx?'Tandai '+nx[1]:'Semua ditandai';$('rNext').disabled=!nx;
+ chartRoast($('cRoast'),R.s,e,null)}
+function renderEnergy(){if(!D)return;const p=D.ina_ok?Math.max(0,D.teg_mw):null;
+ $('eP').textContent=p==null?'--':'+'+f(p,2);$('eIn').textContent=p==null?'INA219 error':f(p,2)+' mW';
+ const mx=Math.max(1,...H.map(x=>x.mw||0));$('eInB').style.width=(p==null?0:Math.min(100,p/mx*100))+'%';
+ $('eBadge').className='pill '+(p>0.5?'p-gr':'p-mu');$('eBadge').textContent=online()?(p>0.5?'Menghasilkan':'Belum ada panas'):'ESP32 offline';
+ $('eV').textContent=D.ina_ok?f(D.teg_v,3):'--';$('eA').textContent=D.ina_ok?f(D.teg_ma)+' mA':'--';
+ $('eDT').textContent=D.ntc!=null&&D.dingin!=null?f(D.ntc-D.dingin):'--';$('eDTs').textContent='Panas '+f(D.ntc)+' · Dingin '+f(D.dingin);
+ $('eE').textContent=f(EN||0,2);
+ line($('cEnergy'),[{v:H.map(x=>x.mw),c:'#2E9E6B',fill:1}],H.map(x=>x.t),'mnt')}
+let fil='Semua';
+function renderHist(){const q=($('hiQ').value||'').toLowerCase();const beans=[...new Set(B.map(b=>b.bean))].slice(0,4);
+ $('hiF').innerHTML=['Semua','Minggu ini',...beans].map(x=>`<button class="chip ${x===fil?'sel':''}" onclick="fil=this.dataset.v;renderHist()" data-v="${esc(x)}">${esc(x)}</button>`).join('');
+ const wk=Date.now()/1000-7*86400;
+ const L=B.map((b,i)=>[b,i]).filter(([b])=>(fil==='Semua'||(fil==='Minggu ini'?toS(b.start_at)>wk:b.bean===fil))&&(!q||(b.bean+' #'+b.no).toLowerCase().includes(q)));
+ $('hiCount').textContent=B.length+' batch · tersimpan di cloud';
+ const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ $('hiDur').textContent=L.length?mmss(av(L.map(([b])=>dur(b)))):'--';$('hiDrop').textContent=f(av(L.map(([b])=>b.drop_t).filter(x=>x!=null)));$('hiE').textContent=f(L.reduce((x,[b])=>x+(b.energy_mwh||0),0),2);
+ let html='',g='';L.forEach(([b,i])=>{const gg=toS(b.start_at)>wk?'Minggu ini':'Sebelumnya';if(gg!==g){g=gg;html+=`<div class="lb" style="margin:12px 2px 8px">${g}</div>`}html+=bItem(b,i)});
+ $('hiList').innerHTML=html||'<div class="card empty">Belum ada batch. Mulai roasting dari Beranda.</div>';
+ L.slice(0,20).forEach(([b,i])=>gambarThumb(b,i))}
+const dur=b=>b.end_at?toS(b.end_at)-toS(b.start_at):0;
+const THUMB={};
+async function gambarThumb(b,i){const c=$('th'+i);if(!c)return;if(!THUMB[b.id]){try{const a=await sel(`readings?select=biji&device_id=eq.${DEV}&ts=gte.${encodeURIComponent(b.start_at)}&ts=lte.${encodeURIComponent(b.end_at)}&order=ts.asc&limit=1000`);THUMB[b.id]=a.filter((x,k)=>k%3===0).map(x=>x.biji)}catch(e){return}}
+ const c2=$('th'+i);if(c2)spark(c2,THUMB[b.id],'#E07B39')}
+function bItem(b,i){const d=new Date(b.start_at);return `<div class="bitem" onclick="bukaDetail(${i})"><canvas class="thumb" id="th${i}"></canvas><div><div class="t">Batch #${b.no} · ${esc(b.bean)}</div><div class="d">${b.weight_g?b.weight_g+' g · ':''}Drop ${f(b.drop_t)} °C · Dev ${b.dev_pct==null?'--':b.dev_pct+' %'}</div><div class="d">${d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})} · ${d.toTimeString().slice(0,5)}</div></div><div class="dur">${mmss(dur(b))}</div><span style="color:var(--mu)">›</span></div>`}
+function renderDev(){$('dName').textContent=NAME;if(document.activeElement!==$('dNameIn'))$('dNameIn').value=NAME;
+ $('dSub').textContent=(bleOn()?'BLE terhubung':'BLE belum terhubung')+' · antrean cloud '+Q.length+' bacaan';
+ $('dLink').textContent='Buka dari HP mana saja: '+location.host;
+ if(!D){$('dSens').innerHTML='<div class="empty">Belum ada data dari ESP32.</div>';return}
+ const u=D.uptime||0;$('dUp').textContent=online()?'Aktif '+Math.floor(u/3600)+'j '+Math.floor(u%3600/60)+'m':'Offline';
+ const auto=D.kipas_auto;
+ $('dAuto').classList.toggle('on',auto);$('dMan').classList.toggle('on',!auto);
+ if(document.activeElement!==$('dSl')){$('dSl').value=D.kipas;$('dPct').textContent=D.kipas+' %'}$('dSl').disabled=auto||!bleOn();
+ const c=D.dingin;['ru1','ru2','ru3','ru4'].forEach(x=>$(x).classList.remove('act'));
+ if(D.kipas_auto){$(c==null?'ru4':c<30?'ru1':c<45?'ru2':'ru3').classList.add('act')}
+ $('dRuleS').textContent=!bleOn()?'Hubungkan Bluetooth untuk mengatur kipas':'Aturan otomatis · sisi dingin (DS18B20) kini '+f(c)+' °C'+(D.kipas_auto?'':' · mode manual aktif');
+ const S=[['MAX6675 + Type-K','Suhu biji/drum · SPI D5 D18 D19',D.biji_status==='ok',D.biji_status==='ok'?f(D.biji)+' °C':(D.biji_status==='probe_terbuka'?'Probe terbuka':'Error')],
+  ['NTC 100k','Sisi panas TEG · ADC D32',D.ntc!=null,D.ntc!=null?f(D.ntc)+' °C':'Error'],
+  ['DS18B20','Sisi dingin TEG · 1-Wire D4',D.dingin!=null,D.dingin!=null?f(D.dingin)+' °C':'Error'],
+  ['INA219','Keluaran 2 TEG · I2C 0x40',D.ina_ok,D.ina_ok?f(D.teg_v,3)+' V':'Error']];
+ const ok=S.filter(x=>x[2]).length;$('dSensN').textContent='Sensor · '+ok+' dari 4 normal'+(online()?'':' (data terakhir)');
+ $('dSens').innerHTML=S.map(x=>`<div class="sens"><span class="dot" style="width:9px;height:9px;color:${x[2]?'var(--gr)':'var(--rd)'}"></span><div><div class="n">${x[0]}</div><div class="s">${x[1]}</div></div><div class="v" style="color:${x[2]?'var(--tx)':'var(--rd)'}">${x[3]}</div></div>`).join('')}
+function renderHubung(){const el=$('hubList');
+ if(!navigator.bluetooth){$('hubStat').textContent='Browser ini tidak mendukung Bluetooth web';$('hubScan').disabled=true;el.innerHTML='<div class="al w"><span>⚠</span><span>Buka aplikasi ini di <b>Chrome Android</b> (atau Chrome/Edge di laptop). iPhone: pakai browser <b>Bluefy</b>.</span></div>';return}
+ if(bleOn()){$('hubStat').textContent='Tersambung lewat Bluetooth';$('hubScan').style.display='none';
+  el.innerHTML=`<div class="dev ok"><span class="ic2">${IC.chip}</span><div style="flex:1"><div style="font-weight:700">${esc(bleDev.name||NAME)}</div><div class="sub" style="margin:0">BLE · data tiap 1 dtk · antrean cloud ${Q.length}</div></div><span class="pill p-gr">✓</span></div><button class="lnk" style="color:var(--mu)" onclick="blePutus()">Putuskan</button>`}
+ else{$('hubScan').style.display='';$('hubScan').disabled=false;$('hubStat').textContent=bleDev?'Menyambung ulang ke '+(bleDev.name||'alat')+'...':'Belum tersambung';
+  el.innerHTML='<div class="dev"><span class="ic2" style="background:#EDEFF3;color:var(--mu)">'+IC.bt+'</span><div><div style="font-weight:700">KupiTEG-01</div><div class="sub" style="margin:0">Tekan tombol di atas, lalu pilih KupiTEG-01</div></div></div>'}}
+function renderAll(){if(tab==='home')renderHome();if(tab==='roast')renderRoast();if(tab==='energy')renderEnergy();if(tab==='dev')renderDev();if($('ovHubung').classList.contains('on'))renderHubung()}
+
+// ---------- grafik ----------
+function prep(c){const r=c.getBoundingClientRect(),dp=devicePixelRatio||1;if(!r.width)return null;c.width=r.width*dp;c.height=r.height*dp;const g=c.getContext('2d');g.scale(dp,dp);return [g,r.width,r.height]}
+function spark(c,v,col){const p=prep(c);if(!p||!v)return;const[g,W,Hh]=p;const a=v.map((y,i)=>[i,y]).filter(x=>x[1]!=null);if(a.length<2)return;
+ const lo=Math.min(...a.map(x=>x[1])),hi=Math.max(...a.map(x=>x[1]))+.01,n=v.length-1||1;
+ g.beginPath();a.forEach(([i,y],k)=>{const X=i/n*(W-6)+2,Y=Hh-4-(y-lo)/(hi-lo)*(Hh-10);k?g.lineTo(X,Y):g.moveTo(X,Y)});
+ g.strokeStyle=col||'#E07B39';g.lineWidth=2;g.stroke();const l=a[a.length-1];g.beginPath();g.arc(l[0]/n*(W-6)+2,Hh-4-(l[1]-lo)/(hi-lo)*(Hh-10),3,0,7);g.fillStyle='#fff';g.fill()}
+function line(c,series,ts,unit){const p=prep(c);if(!p)return;const[g,W,Hh]=p;const L=34,Bm=18;g.font='10px system-ui';g.fillStyle='#7A8292';
+ let all=[];series.forEach(s=>s.v.forEach(y=>{if(y!=null)all.push(y)}));if(!all.length){g.fillText('menunggu data...',L,20);return}
+ let lo=Math.min(0,...all),hi=Math.max(...all);if(hi-lo<1)hi=lo+1;const n=Math.max(1,ts.length-1);
+ const X=i=>L+i/n*(W-L-4),Y=y=>6+(hi-y)/(hi-lo)*(Hh-Bm-10);
+ for(let k=0;k<=3;k++){const y=lo+(hi-lo)*k/3;g.strokeStyle='#EEF0F4';g.beginPath();g.moveTo(L,Y(y));g.lineTo(W,Y(y));g.stroke();g.fillText(f(y,y<10?1:0),2,Y(y)+3)}
+ if(ts.length>1){const span=(ts[ts.length-1]-ts[0])/60;g.fillText('−'+f(span,0)+' '+unit,L,Hh-3);g.fillText('kini',W-24,Hh-3)}
+ series.forEach(s=>{g.beginPath();let up=0,first=null,last=null;s.v.forEach((y,i)=>{if(y==null){up=0;return}if(!up){g.moveTo(X(i),Y(y));up=1;if(first==null)first=i}else g.lineTo(X(i),Y(y));last=i});
+  g.strokeStyle=s.c;g.lineWidth=2;g.stroke();if(s.fill&&first!=null){g.lineTo(X(last),Y(lo));g.lineTo(X(first),Y(lo));g.closePath();g.fillStyle=s.c+'22';g.fill()}})}
+function chartRoast(c,S,ev,cmp){const p=prep(c);if(!p)return;const[g,W,Hh]=p;const L=30,Rr=30,Bm=18;g.font='10px system-ui';ev=ev||{};
+ const pts=S.filter(x=>x[1]!=null);if(pts.length<2){g.fillStyle='#7A8292';g.fillText('menunggu data suhu biji...',L,20);return}
+ const tmax=Math.max(60,S[S.length-1][0],cmp&&cmp.s.length?cmp.s[cmp.s.length-1][0]:0);
+ const rr=[];for(let i=0;i<S.length;i++){const a=S[i];if(a[1]==null)continue;let j=i;while(j>0&&a[0]-S[j][0]<30)j--;const b=S[j];if(b[1]!=null&&a[0]-b[0]>=10)rr.push([a[0],(a[1]-b[1])*60/(a[0]-b[0])])}
+ let bv=pts.map(x=>x[1]);if(cmp)bv=bv.concat(cmp.s.filter(x=>x[1]!=null).map(x=>x[1]));
+ let lo=Math.floor(Math.min(...bv)/10)*10-10,hi=Math.ceil(Math.max(...bv)/10)*10+10;const rmax=Math.max(10,...rr.map(x=>Math.min(x[1],60)));const rmin=Math.min(0,...rr.map(x=>Math.max(x[1],-30)));
+ const X=t=>L+t/tmax*(W-L-Rr),Y=y=>8+(hi-y)/(hi-lo)*(Hh-Bm-14),YR=y=>8+(rmax-y)/(rmax-rmin)*(Hh-Bm-14);
+ for(let k=0;k<=4;k++){const y=lo+(hi-lo)*k/4;g.strokeStyle='#EEF0F4';g.beginPath();g.moveTo(L,Y(y));g.lineTo(W-Rr,Y(y));g.stroke();g.fillStyle='#7A8292';g.fillText(Math.round(y),2,Y(y)+3);g.fillStyle='#3C6FD8';g.fillText(Math.round(rmin+(rmax-rmin)*k/4),W-Rr+6,Y(y)+3)}
+ const stp=tmax>900?180:tmax>300?120:60;g.fillStyle='#7A8292';for(let t=0;t<=tmax;t+=stp)g.fillText(Math.round(t/60),X(t)-3,Hh-3);
+ if(ev.crack1!=null){g.fillStyle='rgba(224,123,57,.08)';g.fillRect(X(ev.crack1),8,X(ev.drop!=null?ev.drop:S[S.length-1][0])-X(ev.crack1),Hh-Bm-14)}
+ let lx=-99,ly=16;EVT.forEach(([k,n])=>{const t=ev[k];if(t==null||k==='charge')return;ly=(X(t)-lx<44&&ly===16)?28:16;lx=X(t);g.strokeStyle='#9AA3B2';g.setLineDash([3,3]);g.beginPath();g.moveTo(X(t),8);g.lineTo(X(t),Hh-Bm-6);g.stroke();g.setLineDash([]);g.fillStyle='#1E2432';g.font='bold 10px system-ui';g.fillText(n,X(t)+3,ly);g.font='10px system-ui'});
+ if(cmp){g.beginPath();let up=0;cmp.s.forEach(x=>{if(x[1]==null){up=0;return}up?g.lineTo(X(x[0]),Y(x[1])):g.moveTo(X(x[0]),Y(x[1]));up=1});g.strokeStyle='#C9B5A6';g.setLineDash([5,4]);g.lineWidth=2;g.stroke();g.setLineDash([])}
+ g.beginPath();rr.forEach((x,i)=>{const y=YR(Math.max(rmin,Math.min(rmax,x[1])));i?g.lineTo(X(x[0]),y):g.moveTo(X(x[0]),y)});g.strokeStyle='#3C6FD8';g.lineWidth=1.6;g.stroke();
+ g.beginPath();let up=0;S.forEach(x=>{if(x[1]==null){up=0;return}up?g.lineTo(X(x[0]),Y(x[1])):g.moveTo(X(x[0]),Y(x[1]));up=1});g.strokeStyle='#E07B39';g.lineWidth=2.4;g.stroke();
+ ['tp','crack1','drop'].forEach(k=>{const t=ev[k];if(t==null)return;const q=S.find(x=>x[0]>=t&&x[1]!=null);if(!q)return;g.beginPath();g.arc(X(q[0]),Y(q[1]),4,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#E07B39';g.lineWidth=2;g.stroke()})}
+
+// ---------- roasting ----------
+function mulaiRoast(){if(R){go('roast');return}$('mBean').value=ls('kt_lastbean','');$('mW').value='';$('mStart').classList.add('on')}
+async function konfirmasiMulai(){const bean=$('mBean').value.trim();lsw('kt_lastbean',bean);
+ await aman(async()=>{const p=await butuhPin();const b=await rpc('start_batch',{p_device:DEV,p_pin:p,p_bean:bean,p_weight:+$('mW').value||null});
+  R=b;R.s=[];$('mStart').classList.remove('on');go('roast');toast('Batch #'+b.no+' mulai merekam')})}
+let autoTPdone=false;
+async function simpanEvent(){await aman(async()=>{await rpc('update_batch',{p_device:DEV,p_pin:await butuhPin(),p_id:R.id,p_events:R.events,p_note:null})})}
+async function tandai(k){if(!R)return;if(k==='drop'){dropSimpan();return}const s=Math.round(Date.now()/1000-toS(R.start_at));R.events=R.events||{};
+ if(R.events[k]!=null&&k!=='charge'){if(!confirm('Hapus tanda '+k+'?'))return;delete R.events[k]}else R.events[k]=s;renderRoast();await simpanEvent()}
+function tandaiNext(){const nx=EVT.find(x=>(R.events||{})[x[0]]==null&&x[0]!=='drop');if(nx)tandai(nx[0])}
+function cariTP(S){let mi=null;S.forEach(p=>{if(p[1]!=null&&p[0]<300&&(mi==null||p[1]<mi[1]))mi=p});return mi}
+async function dropSimpan(){if(!R)return;if(!confirm('Akhiri batch dan simpan?'))return;const s=Math.round(Date.now()/1000-toS(R.start_at));const ev=Object.assign({},R.events,{drop:s});
+ if(ev.tp==null){const mi=cariTP(R.s);if(mi)ev.tp=mi[0]}
+ const at=t=>{if(t==null)return null;const q=R.s.find(x=>x[0]>=t&&x[1]!=null)||[...R.s].reverse().find(x=>x[1]!=null);return q?q[1]:null};
+ const dts=R.s.filter(x=>x[2]!=null&&x[3]!=null).map(x=>x[2]-x[3]);let e=0;for(let i=1;i<R.s.length;i++){const dt=Math.min(10,R.s[i][0]-R.s[i-1][0]);if(R.s[i][4]!=null)e+=R.s[i][4]*dt/3600}
+ const st={drop_t:at(s),tp_t:at(ev.tp),c1_t:at(ev.crack1),dev_pct:ev.crack1!=null?Math.round((s-ev.crack1)/s*100):null,energy_mwh:e,dt_avg:dts.length?dts.reduce((a,b)=>a+b,0)/dts.length:null};
+ await aman(async()=>{await rpc('finish_batch',{p_device:DEV,p_pin:await butuhPin(),p_id:R.id,p_events:ev,p_stats:st});const id=R.id;R=null;toast('Batch tersimpan');await muatBatch();const i=B.findIndex(b=>b.id===id);if(i>=0)bukaDetail(i)})}
+async function batalRoast(){if(!confirm('Batalkan batch ini? Batch akan dihapus.'))return;await aman(async()=>{await rpc('delete_batch',{p_device:DEV,p_pin:await butuhPin(),p_id:R.id});R=null;go('home')})}
+
+// ---------- detail ----------
+let detI=null,detCmp=false;const SAMP={};
+async function sampel(b){if(SAMP[b.id])return SAMP[b.id];const t0=toS(b.start_at);const rows=await readingsRange(new Date((t0-1)*1000).toISOString(),b.end_at);
+ SAMP[b.id]=rows.map(r=>[Math.round(toS(r.ts)-t0),r.biji,r.ntc,r.dingin,r.teg_mw]).filter(x=>x[0]>=0);return SAMP[b.id]}
+async function bukaDetail(i){detI=i;detCmp=false;$('ovDetail').classList.add('on');$('detailBody').innerHTML='<div class="empty">Memuat batch...</div>';renderDetail()}
+async function renderDetail(){const b=B[detI];if(!b)return;const S=await sampel(b);const cmpB=detCmp?B[detI+1]:null;const cmp=cmpB?{s:await sampel(cmpB)}:null;
+ const d=new Date(b.start_at);const e=b.events||{};const tot=dur(b)||1;const k1=e.kuning,c1=e.crack1;
+ const kering=k1!=null?k1:(c1!=null?c1:tot),mail=k1!=null?((c1!=null?c1:tot)-k1):0,dev=c1!=null?tot-c1:0;
+ $('detailBody').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span class="back" onclick="tutup('ovDetail');renderAll()"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><div style="flex:1"><div style="font-weight:800;font-size:18px">Batch #${b.no} · ${esc(b.bean)}</div><div class="sub" style="margin:0">${b.weight_g?b.weight_g+' g · ':''}${d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}, ${d.toTimeString().slice(0,5)} · ${mmss(tot)}</div></div></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><div style="display:flex;gap:10px"><span class="kd"><i style="background:var(--or)"></i>Suhu biji</span><span class="kd"><i style="background:var(--bl)"></i>RoR</span>${cmpB?'<span class="kd"><i style="background:#C9B5A6"></i>#'+cmpB.no+'</span>':''}</div><span class="sub" style="margin:0">Profil lengkap</span></div>
+ <canvas id="cDet" style="height:220px;margin-top:6px"></canvas>
+ <div class="ph"><i style="width:${kering/tot*100}%;background:#E8B04A"></i><i style="width:${mail/tot*100}%;background:#E07B39"></i><i style="width:${dev/tot*100}%;background:#8A4B24"></i></div>
+ <div class="phl"><span>Kering ${Math.round(kering/tot*100)} %</span><span>Maillard ${Math.round(mail/tot*100)} %</span><span>Dev ${Math.round(dev/tot*100)} %</span></div></div>
+ <div class="card"><div class="g3" style="grid-template-columns:repeat(4,1fr)">
+  <div><div class="kd"><i style="background:var(--bl)"></i>TP</div><div class="num" style="font-size:17px">${f(b.tp_t)}<small>°C</small></div><div class="sub">${e.tp!=null?ms(e.tp):'--'}</div></div>
+  <div><div class="kd"><i style="background:var(--or)"></i>Crack 1</div><div class="num" style="font-size:17px">${f(b.c1_t)}<small>°C</small></div><div class="sub">${c1!=null?ms(c1):'--'}</div></div>
+  <div><div class="kd"><i style="background:var(--rd)"></i>Drop</div><div class="num" style="font-size:17px">${f(b.drop_t)}<small>°C</small></div><div class="sub">${ms(tot)}</div></div>
+  <div><div class="kd"><i style="background:var(--gr)"></i>Dev</div><div class="num" style="font-size:17px">${b.dev_pct==null?'--':b.dev_pct}<small>%</small></div><div class="sub">${c1!=null?ms(dev):'--'}</div></div></div></div>
+ <div class="card"><div style="font-weight:700;display:flex;gap:6px;align-items:center">${IC.bolt} Energi TEG selama batch</div>
+  <div class="g3" style="margin-top:8px"><div><div class="sub">Dihasilkan</div><div class="num" style="font-size:20px;color:var(--gr)">${f(b.energy_mwh,2)}<small>mWh</small></div></div><div><div class="sub">Rata-rata</div><div class="num" style="font-size:20px">${f((b.energy_mwh||0)/(tot/3600),1)}<small>mW</small></div></div><div><div class="sub">ΔT rata-rata</div><div class="num" style="font-size:20px;color:var(--or)">${f(b.dt_avg)}<small>°C</small></div></div></div></div>
+ <div class="note"><div class="lb" style="color:var(--or);margin-bottom:6px">Catatan rasa</div><textarea id="dNote" placeholder="contoh: Cokelat & karamel, asam rendah. Coba drop 1–2 °C lebih awal." onchange="simpanCatatan(this.value)">${esc(b.note||'')}</textarea></div>
+ <div class="row2"><button class="btn b-wh" onclick="eksporDetail()">Ekspor CSV</button><button class="btn b-or" onclick="detCmp=!detCmp;renderDetail()" ${B[detI+1]?'':'disabled'}>${detCmp?'Tutup perbandingan':'Bandingkan'}</button></div>
+ <button class="lnk" style="margin:16px auto 0;display:block;color:var(--rd)" onclick="hapusBatch()">Hapus batch</button>`;
+ requestAnimationFrame(()=>chartRoast($('cDet'),S,e,cmp))}
+async function simpanCatatan(v){const b=B[detI];await aman(async()=>{await rpc('update_batch',{p_device:DEV,p_pin:await butuhPin(),p_id:b.id,p_events:null,p_note:v});b.note=v;toast('Catatan disimpan')})}
+async function hapusBatch(){if(!confirm('Hapus batch ini dari cloud?'))return;const b=B[detI];await aman(async()=>{await rpc('delete_batch',{p_device:DEV,p_pin:await butuhPin(),p_id:b.id});tutup('ovDetail');await muatBatch();renderAll();toast('Batch dihapus')})}
+
+// ---------- ekspor ----------
+function csv(list,nama){let s='batch,jenis_biji,berat_g,detik,suhu_biji_C,teg_panas_C,teg_dingin_C,daya_teg_mW,kejadian\n';
+ list.forEach(([b,S])=>{const evAt={};Object.entries(b.events||{}).forEach(([k,t])=>evAt[t]=(evAt[t]?evAt[t]+'+':'')+k);
+  S.forEach(p=>{s+=[b.no,'"'+String(b.bean).replace(/"/g,"'")+'"',b.weight_g||'',p[0],p[1]??'',p[2]??'',p[3]??'',p[4]??'',evAt[p[0]]||''].join(',')+'\n'})});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=nama+'.csv';a.click()}
+async function eksporDetail(){const b=B[detI];csv([[b,await sampel(b)]],'kupiteg_batch'+b.no)}
+async function eksporSemua(){if(!B.length){toast('Belum ada batch');return}toast('Menyiapkan CSV...');const L=[];for(const b of B)L.push([b,await sampel(b)]);csv(L,'kupiteg_semua_batch')}
+
+// ---------- kipas & nama ----------
+async function fanAuto(){if(await bleKirimCmd('a'))toast('Kipas: otomatis')}
+async function fanManual(){if(await bleKirimCmd('f'+(D?D.kipas:100)))toast('Kipas: manual')}
+async function fanSet(v){if(await bleKirimCmd('f'+v))toast('Kipas: '+v+'%')}
+async function simpanNama(v){await aman(async()=>{await rpc('set_name',{p_device:DEV,p_pin:await butuhPin(),p_name:v.trim()||'KupiTEG-01'});NAME=v.trim()||NAME;toast('Nama disimpan');renderAll()})}
+
+// ---------- mulai ----------
+if(!CFG.supabaseUrl||/GANTI/.test(CFG.supabaseUrl)){document.body.insertAdjacentHTML('afterbegin','<div class="al w" style="margin:10px">config.js belum diisi URL &amp; anon key Supabase.</div>')}
+if(!ls('kt_seen',0))$('ovSplash').classList.add('on');
+go('home');addEventListener('resize',()=>{renderAll();if($('ovDetail').classList.contains('on'))renderDetail()});
+awal();setInterval(tick,2000);setInterval(()=>{if(R&&tab==='roast')$('rTime').textContent=mmss(Date.now()/1000-toS(R.start_at))},250);
+if('serviceWorker' in navigator){}
+</script></body></html>
