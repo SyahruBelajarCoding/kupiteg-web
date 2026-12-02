@@ -106,6 +106,11 @@
 
 #define INTERVAL_MS   1000
 
+// INA219 (modul biru/ungu standar memakai shunt R100 = 0.1 ohm)
+#define INA_RSHUNT_OHM   0.1f
+#define INA_SAMPEL       25       // jumlah bacaan yang dirata-rata tiap detik
+#define INA_ARUS_NOL_MA  0.03f    // arus di bawah ini dianggap 0 (derau)
+
 // ---------------- Objek Sensor ----------------
 #if !PAKAI_MAX6675
 Adafruit_MAX31856 maxthermo = Adafruit_MAX31856(MAX_CS_PIN);  // Hardware SPI (D18/D19/D23)
@@ -487,12 +492,24 @@ void loop() {
 #endif
 
   // --- INA219 (output TEG) ---
+  // Dibaca 25x lalu dirata-rata, arus dihitung dari tegangan shunt (I = Vshunt / Rshunt)
+  // dan daya = V x I. Register daya bawaan INA219 hanya naik per 2 mW, terlalu kasar
+  // untuk TEG yang dayanya cuma sepersekian mW.
   float busV = 0, shuntMv = 0, arusMa = 0, dayaMw = 0;
   if (inaOK) {
-    busV    = ina219.getBusVoltage_V();
-    shuntMv = ina219.getShuntVoltage_mV();
-    arusMa  = ina219.getCurrent_mA();
-    dayaMw  = ina219.getPower_mW();
+    float sb = 0, ss = 0;
+    for (int i = 0; i < INA_SAMPEL; i++) {
+      sb += ina219.getBusVoltage_V();
+      ss += ina219.getShuntVoltage_mV();
+      delay(2);                                   // tunggu konversi ADC INA219 berikutnya (~0.5 ms)
+    }
+    busV    = sb / INA_SAMPEL;
+    shuntMv = ss / INA_SAMPEL;
+    arusMa  = shuntMv / INA_RSHUNT_OHM;           // mV / ohm = mA
+    if (fabsf(arusMa) < INA_ARUS_NOL_MA) arusMa = 0;   // buang derau di sekitar nol
+    float vTeg = busV + shuntMv / 1000.0f;
+    dayaMw  = vTeg * arusMa;                      // V x mA = mW
+    if (dayaMw < 0) dayaMw = 0;
   }
 
   // --- Kipas otomatis ---
@@ -521,7 +538,7 @@ void loop() {
 
   Serial.print(F(" | TEG: "));
   if (!inaOK) Serial.print(F("ERR"));
-  else        Serial.printf("%.3f V, %.1f mA, %.1f mW", busV + shuntMv / 1000.0f, arusMa, dayaMw);
+  else        Serial.printf("%.3f V, %.2f mA, %.3f mW", busV + shuntMv / 1000.0f, arusMa, dayaMw);
 
   bacaBaterai();
   if (batPct >= 0) Serial.printf(" | Kipas: %d%% %s | Baterai: %.2f V %d%%\n", fanPct, autoMode ? "(auto)" : "(manual)", batV, batPct);
@@ -538,7 +555,7 @@ void loop() {
   String baris = String("K1,") + angkaAtauKosong(suhuBiji, 2, stBiji == 0) + "," +
                  (stBiji == 0 ? "ok" : (stBiji == 2 ? "probe_terbuka" : "error")) + "," +
                  angkaAtauKosong(suhuDingin, 2, adaDingin) + "," + angkaAtauKosong(suhuNTC, 1, true) + "," +
-                 String(busV + shuntMv / 1000.0f, 3) + "," + String(arusMa, 1) + "," + String(dayaMw, 1) + "," +
+                 String(busV + shuntMv / 1000.0f, 3) + "," + String(arusMa, 2) + "," + String(dayaMw, 3) + "," +
                  (inaOK ? "1" : "0") + "," + String(fanPct) + "," + (autoMode ? "1" : "0") + "," +
                  String((unsigned long)(millis() / 1000)) + "," +
                  (batPct >= 0 ? String(batV, 2) : String("")) + "," +
