@@ -26,7 +26,10 @@
  *    DS18B20  : Data=D4  (resistor 4.7k dari Data ke 3V3)
  *    NTC 100k : 3V3 -> NTC -> D32 -> resistor 10k -> GND
  *    IRLZ44N  : Gate=D27, Drain=kabel hitam kipas, Source=GND
- *    MT3608   : VIN dari pin VIN ESP32 (5V USB), VOUT+ 12V -> kabel merah kipas
+ *    MT3608   : VIN+ dari jalur +BAT (setelah saklar), VOUT+ 12V -> kabel merah kipas
+ *    XY-UP    : IN dari jalur +BAT (setelah saklar), OUT 5.0V -> pin VIN ESP32
+ *    Baterai  : TP4056 OUT+ -> saklar -> +BAT ; +BAT -> 10k -> D34 -> 10k -> GND
+ *    (Saat upload lewat USB laptop, saklar baterai harus OFF.)
  *
  *  PERINTAH LEWAT SERIAL MONITOR (115200 baud, akhiri dengan Enter):
  *    f0 .. f100  -> set kecepatan kipas manual dalam persen (contoh: f50)
@@ -64,11 +67,12 @@
 #define BLE_NAMA  "KupiTEG-01"
 
 // ============================================================
-//  BATERAI 18650: B+ -> 100k -> D34 -> 100k -> GND  (pembagi 1/2)
+//  BATERAI 18650: +BAT -> 10k -> D34 -> 10k -> GND  (pembagi 1/2)
+//  Boleh juga 100k + 100k: yang penting KEDUA resistor nilainya sama.
 //  Kalau pembagi belum dipasang, baterai dianggap "tidak terpasang".
 // ============================================================
 #define BAT_PIN       34
-#define BAT_PEMBAGI   2.0f      // (100k + 100k) / 100k
+#define BAT_PEMBAGI   2.0f      // (10k + 10k) / 10k  -> tegangan dibagi 2
 #define BAT_KOREKSI   1.00f     // ubah kalau beda dengan multimeter (mis. 1.03)
 #define NUS_SVC   "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 #define NUS_RX    "6e400002-b5a3-f393-e0a9-e50e24dcca9e"

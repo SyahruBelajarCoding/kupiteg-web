@@ -465,7 +465,7 @@ function renderDev(){$('dName').textContent=NAME;if(document.activeElement!==$('
   ['NTC 100k','Sisi panas TEG · ADC D32',D.ntc!=null,D.ntc!=null?f(D.ntc)+' °C':'Error'],
   ['DS18B20','Sisi dingin TEG · 1-Wire D4',D.dingin!=null,D.dingin!=null?f(D.dingin)+' °C':'Error'],
   ['INA219','Keluaran 2 TEG · I2C 0x40',D.ina_ok,D.ina_ok?f(D.teg_v,3)+' V':'Error'],
-  ['Baterai 18650','Pembagi 100k/100k · ADC D34',D.bat_pct!=null,D.bat_pct!=null?D.bat_pct+'% · '+f(D.bat_v,2)+' V':'Belum terpasang']];
+  ['Baterai 18650','Pembagi 10k/10k · ADC D34',D.bat_pct!=null,D.bat_pct!=null?D.bat_pct+'% · '+f(D.bat_v,2)+' V':'Belum terpasang']];
  const ok=S.filter(x=>x[2]).length;$('dSensN').textContent='Sensor · '+ok+' dari '+S.length+' normal'+(online()?'':' (data terakhir)');
  $('dSens').innerHTML=S.map(x=>`<div class="sens"><span class="dot" style="width:9px;height:9px;color:${x[2]?'var(--gr)':'var(--rd)'}"></span><div><div class="n">${x[0]}</div><div class="s">${x[1]}</div></div><div class="v" style="color:${x[2]?'var(--tx)':'var(--rd)'}">${x[3]}</div></div>`).join('')}
 function renderHubung(){const el=$('hubList');
