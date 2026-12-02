@@ -153,6 +153,11 @@ textarea{min-height:70px;font-size:13.5px;background:transparent;border-color:#F
   <div class="card"><div class="kd"><i style="background:var(--bl)"></i>Energi hari ini</div><div class="num"><span id="hE">--</span><small>mWh</small></div><div class="sub">dari TEG (INA219)</div></div>
   <div class="card"><div class="kd"><i style="background:var(--or)"></i>Kipas</div><div class="num"><span id="hF">--</span><small>%</small></div><div class="sub" id="hFs">--</div></div>
  </div>
+ <div class="card" id="hBatCard" style="margin-top:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="kd"><i id="hBatDot" style="background:var(--gr)"></i>Baterai 18650</div><span class="sub" style="margin:0" id="hBatV">--</span></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><div class="num" style="min-width:96px"><span id="hBat">--</span><small>%</small></div>
+   <div style="flex:1"><div class="bar" style="height:10px;margin:0"><i id="hBatBar" style="background:var(--gr);width:0"></i></div><div class="sub" id="hBatS">menunggu data alat</div></div></div>
+ </div>
  <button class="btn b-or" style="margin-top:12px" id="hStart" onclick="mulaiRoast()">Mulai roasting</button>
  <div class="sec"><span class="lb">Batch terakhir</span><button class="lnk" onclick="go('hist')">Lihat semua</button></div>
  <div id="hLast"></div>
@@ -207,7 +212,7 @@ textarea{min-height:70px;font-size:13.5px;background:transparent;border-color:#F
   <div class="card"><div class="kd"><i style="background:var(--bl)"></i>Tegangan TEG</div><div class="num"><span id="eV">--</span><small>V</small></div><div class="sub" id="eA">-- mA</div></div>
   <div class="card"><div class="kd"><i style="background:var(--or)"></i>ΔT TEG</div><div class="num"><span id="eDT">--</span><small>°C</small></div><div class="sub" id="eDTs">Panas -- · Dingin --</div></div>
   <div class="card"><div class="kd"><i style="background:var(--gr)"></i>Masuk hari ini</div><div class="num"><span id="eE">--</span><small>mWh</small></div><div class="sub">dari TEG</div></div>
-  <div class="card"><div class="kd"><i style="background:#9AA3B2"></i>Baterai 18650</div><div class="num" style="color:var(--mu)">--</div><div class="sub">Fase 2 · belum terpasang</div></div>
+  <div class="card"><div class="kd"><i id="eBatDot" style="background:#9AA3B2"></i>Baterai 18650</div><div class="num"><span id="eBat">--</span><small>%</small></div><div class="sub" id="eBatS">belum terpasang</div></div>
  </div>
 </section>
 
@@ -358,7 +363,7 @@ function bleTerputus(){renderAll();if(!bleDev||bleCoba>=8)return;bleCoba++;setTi
 function blePutus(){const d=bleDev;bleDev=null;bleRx=null;try{d&&d.gatt.disconnect()}catch(e){}renderAll()}
 function bleTerima(t){bleBuf+=t;let i;while((i=bleBuf.indexOf('\n'))>=0){const l=bleBuf.slice(0,i).trim();bleBuf=bleBuf.slice(i+1);if(l.startsWith('K1,'))bleBaris(l)}if(bleBuf.length>600)bleBuf=''}
 function bleBaris(l){const p=l.split(',');if(p.length<12)return;const n=x=>x===''?null:+x;
- const d={biji:n(p[1]),biji_status:p[2],dingin:n(p[3]),ntc:n(p[4]),teg_v:n(p[5]),teg_ma:n(p[6]),teg_mw:n(p[7]),ina_ok:p[8]==='1',kipas:+p[9],kipas_auto:p[10]==='1',uptime:+p[11]};
+ const d={biji:n(p[1]),biji_status:p[2],dingin:n(p[3]),ntc:n(p[4]),teg_v:n(p[5]),teg_ma:n(p[6]),teg_mw:n(p[7]),ina_ok:p[8]==='1',kipas:+p[9],kipas_auto:p[10]==='1',uptime:+p[11],bat_v:p.length>12?n(p[12]):null,bat_pct:p.length>13?n(p[13]):null};
  bleLast=Date.now();D=d;const row=Object.assign({ts:new Date().toISOString()},d);
  pushH(row);pushR(row);Q.push(row);if(Q.length>20000)Q.splice(0,Q.length-20000);if(Q.length%10===0)lsw('kt_queue',Q);renderAll()}
 async function bleKirimCmd(c){if(!bleOn()||!bleRx){toast('Hubungkan alat lewat Bluetooth dulu');bukaHubung();return false}
@@ -383,9 +388,17 @@ function alertsHTML(){let a=[];
  else if(D.biji_status==='error')a.push(['w','MAX6675 tidak menjawab. Cek kabel VCC, GND, D5, D18, D19.']);
  if(D.dingin==null)a.push(['w','DS18B20 tidak terbaca. Cek kabel D4 dan resistor 4,7k.']);
  if(D.ntc==null||(D.dingin!=null&&D.ntc<D.dingin-8))a.push(['w','NTC (sisi panas TEG) tidak wajar. Cek kaki NTC, resistor 10k, dan kabel D32.']);
- if(!D.ina_ok)a.push(['w','INA219 tidak ditemukan. Cek kabel D21, D22, VCC, GND.']);}
+ if(!D.ina_ok)a.push(['w','INA219 tidak ditemukan. Cek kabel D21, D22, VCC, GND.']);
+ if(D.bat_pct!=null&&D.bat_pct<=20)a.push(['w','Baterai tinggal '+D.bat_pct+'% ('+f(D.bat_v,2)+' V). Isi ulang lewat TP4056 supaya ESP32 dan kipas tidak mati.']);}
  return a.map(x=>`<div class="al ${x[0]}"><span>⚠</span><span>${x[1]}</span></div>`).join('')}
-function renderHome(){
+function batInfo(){if(!D||D.bat_pct==null)return null;const p=D.bat_pct,c=p<=20?'var(--rd)':p<=40?'var(--or)':'var(--gr)';
+ return {p,v:D.bat_v,c,t:p<=10?'Hampir habis, segera isi ulang':p<=20?'Baterai lemah':p>=95?'Penuh':'Perkiraan dari tegangan'}}
+function renderBat(){const b=batInfo();
+ if(!b){$('hBat').textContent='--';$('hBatV').textContent='--';$('hBatBar').style.width='0';$('hBatS').textContent=D?'Pembagi tegangan D34 belum terpasang':'menunggu data alat';$('hBatDot').style.background='#9AA3B2';
+  $('eBat').textContent='--';$('eBatS').textContent='belum terpasang';$('eBatDot').style.background='#9AA3B2';return}
+ $('hBat').textContent=b.p;$('hBatV').textContent=f(b.v,2)+' V';$('hBatBar').style.width=b.p+'%';$('hBatBar').style.background=b.c;$('hBatS').textContent=b.t;$('hBatDot').style.background=b.c;
+ $('eBat').textContent=b.p;$('eBatS').textContent=f(b.v,2)+' V · '+b.t;$('eBatDot').style.background=b.c}
+function renderHome(){renderBat();
  $('hDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
  $('hName').textContent=NAME;connPill($('hConn'));$('hAlerts').innerHTML=alertsHTML();
  const r=ror(H,'bt');
@@ -419,7 +432,7 @@ function renderEnergy(){if(!D)return;const p=D.ina_ok?Math.max(0,D.teg_mw):null;
  $('eBadge').className='pill '+(p>0.5?'p-gr':'p-mu');$('eBadge').textContent=online()?(p>0.5?'Menghasilkan':'Belum ada panas'):'ESP32 offline';
  $('eV').textContent=D.ina_ok?f(D.teg_v,3):'--';$('eA').textContent=D.ina_ok?f(D.teg_ma)+' mA':'--';
  $('eDT').textContent=D.ntc!=null&&D.dingin!=null?f(D.ntc-D.dingin):'--';$('eDTs').textContent='Panas '+f(D.ntc)+' · Dingin '+f(D.dingin);
- $('eE').textContent=f(EN||0,2);
+ $('eE').textContent=f(EN||0,2);renderBat();
  line($('cEnergy'),[{v:H.map(x=>x.mw),c:'#2E9E6B',fill:1}],H.map(x=>x.t),'mnt')}
 let fil='Semua';
 function renderHist(){const q=($('hiQ').value||'').toLowerCase();const beans=[...new Set(B.map(b=>b.bean))].slice(0,4);
@@ -451,8 +464,9 @@ function renderDev(){$('dName').textContent=NAME;if(document.activeElement!==$('
  const S=[['MAX6675 + Type-K','Suhu biji/drum · SPI D5 D18 D19',D.biji_status==='ok',D.biji_status==='ok'?f(D.biji)+' °C':(D.biji_status==='probe_terbuka'?'Probe terbuka':'Error')],
   ['NTC 100k','Sisi panas TEG · ADC D32',D.ntc!=null,D.ntc!=null?f(D.ntc)+' °C':'Error'],
   ['DS18B20','Sisi dingin TEG · 1-Wire D4',D.dingin!=null,D.dingin!=null?f(D.dingin)+' °C':'Error'],
-  ['INA219','Keluaran 2 TEG · I2C 0x40',D.ina_ok,D.ina_ok?f(D.teg_v,3)+' V':'Error']];
- const ok=S.filter(x=>x[2]).length;$('dSensN').textContent='Sensor · '+ok+' dari 4 normal'+(online()?'':' (data terakhir)');
+  ['INA219','Keluaran 2 TEG · I2C 0x40',D.ina_ok,D.ina_ok?f(D.teg_v,3)+' V':'Error'],
+  ['Baterai 18650','Pembagi 100k/100k · ADC D34',D.bat_pct!=null,D.bat_pct!=null?D.bat_pct+'% · '+f(D.bat_v,2)+' V':'Belum terpasang']];
+ const ok=S.filter(x=>x[2]).length;$('dSensN').textContent='Sensor · '+ok+' dari '+S.length+' normal'+(online()?'':' (data terakhir)');
  $('dSens').innerHTML=S.map(x=>`<div class="sens"><span class="dot" style="width:9px;height:9px;color:${x[2]?'var(--gr)':'var(--rd)'}"></span><div><div class="n">${x[0]}</div><div class="s">${x[1]}</div></div><div class="v" style="color:${x[2]?'var(--tx)':'var(--rd)'}">${x[3]}</div></div>`).join('')}
 function renderHubung(){const el=$('hubList');
  if(!navigator.bluetooth){$('hubStat').textContent='Browser ini tidak mendukung Bluetooth web';$('hubScan').disabled=true;el.innerHTML='<div class="al w"><span>⚠</span><span>Buka aplikasi ini di <b>Chrome Android</b> (atau Chrome/Edge di laptop). iPhone: pakai browser <b>Bluefy</b>.</span></div>';return}

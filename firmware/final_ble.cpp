@@ -58,10 +58,18 @@
 // ============================================================
 //  BLE (Nordic UART Service): TX = data ke HP, RX = perintah dari HP
 //  Format data (1 baris tiap detik, diakhiri \n):
-//  K1,biji,status,dingin,ntc,teg_v,teg_ma,teg_mw,ina_ok,kipas,auto,uptime
+//  K1,biji,status,dingin,ntc,teg_v,teg_ma,teg_mw,ina_ok,kipas,auto,uptime,bat_v,bat_pct
 //  Perintah dari HP sama dengan Serial: f0..f100, a, s, h
 // ============================================================
 #define BLE_NAMA  "KupiTEG-01"
+
+// ============================================================
+//  BATERAI 18650: B+ -> 100k -> D34 -> 100k -> GND  (pembagi 1/2)
+//  Kalau pembagi belum dipasang, baterai dianggap "tidak terpasang".
+// ============================================================
+#define BAT_PIN       34
+#define BAT_PEMBAGI   2.0f      // (100k + 100k) / 100k
+#define BAT_KOREKSI   1.00f     // ubah kalau beda dengan multimeter (mis. 1.03)
 #define NUS_SVC   "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 #define NUS_RX    "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
 #define NUS_TX    "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
@@ -110,6 +118,30 @@ bool autoMode = false;
 int  fanPct   = 100;   // sesuai PDF: kipas menyala penuh saat uji awal
 
 String inputBuf = "";
+
+float batV = NAN;     // tegangan baterai (V), dirata-rata halus
+int   batPct = -1;    // -1 = baterai/pembagi belum terpasang
+
+// Perkiraan % baterai Li-ion 1 sel dari tegangan (saat beban ringan)
+int persenLiIon(float v) {
+  const float V[] = {3.30, 3.50, 3.61, 3.67, 3.71, 3.75, 3.79, 3.85, 3.92, 4.00, 4.10, 4.20};
+  const int   P[] = {0,    5,    10,   20,   30,   40,   50,   60,   70,   80,   90,   100};
+  if (v <= V[0]) return 0;
+  if (v >= V[11]) return 100;
+  for (int i = 1; i < 12; i++) {
+    if (v <= V[i]) return P[i-1] + (int)((v - V[i-1]) / (V[i] - V[i-1]) * (P[i] - P[i-1]) + 0.5f);
+  }
+  return 100;
+}
+
+void bacaBaterai() {
+  uint32_t total = 0;
+  for (int i = 0; i < 16; i++) { total += analogReadMilliVolts(BAT_PIN); delayMicroseconds(200); }
+  float v = (total / 16.0f) / 1000.0f * BAT_PEMBAGI * BAT_KOREKSI;
+  if (v < 2.5f || v > 4.6f) { batV = NAN; batPct = -1; return; }   // belum terpasang / salah sambung
+  batV = isnan(batV) ? v : (batV * 0.8f + v * 0.2f);                // haluskan supaya tidak loncat
+  batPct = persenLiIon(batV);
+}
 
 BLEServer*         bleServer = nullptr;
 BLECharacteristic* bleTx     = nullptr;
@@ -487,7 +519,9 @@ void loop() {
   if (!inaOK) Serial.print(F("ERR"));
   else        Serial.printf("%.3f V, %.1f mA, %.1f mW", busV + shuntMv / 1000.0f, arusMa, dayaMw);
 
-  Serial.printf(" | Kipas: %d%% %s\n", fanPct, autoMode ? "(auto)" : "(manual)");
+  bacaBaterai();
+  if (batPct >= 0) Serial.printf(" | Kipas: %d%% %s | Baterai: %.2f V %d%%\n", fanPct, autoMode ? "(auto)" : "(manual)", batV, batPct);
+  else             Serial.printf(" | Kipas: %d%% %s | Baterai: -\n", fanPct, autoMode ? "(auto)" : "(manual)");
 
   // --- Kirim ke HP lewat BLE ---
   bleCekKoneksi();
@@ -502,6 +536,8 @@ void loop() {
                  angkaAtauKosong(suhuDingin, 2, adaDingin) + "," + angkaAtauKosong(suhuNTC, 1, true) + "," +
                  String(busV + shuntMv / 1000.0f, 3) + "," + String(arusMa, 1) + "," + String(dayaMw, 1) + "," +
                  (inaOK ? "1" : "0") + "," + String(fanPct) + "," + (autoMode ? "1" : "0") + "," +
-                 String((unsigned long)(millis() / 1000)) + "\n";
+                 String((unsigned long)(millis() / 1000)) + "," +
+                 (batPct >= 0 ? String(batV, 2) : String("")) + "," +
+                 (batPct >= 0 ? String(batPct) : String("")) + "\n";
   bleKirim(baris);
 }
